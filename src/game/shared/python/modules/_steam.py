@@ -7,6 +7,12 @@ from pyplusplus import function_transformers as FT
 from pyplusplus.module_builder import call_policies
 from pygccxml.declarations import matchers, pointer_t, const_t, declarated_t, char_t
 
+# Return Steam interface pointers (ISteamUser *, ISteamFriends *, ...) without RTTI lookups.
+# return_internal_reference uses typeid/dynamic_cast on the returned object, which fails with
+# "Access violation - no RTTI data!" when the vtable has no MSVC RTTI (e.g. Steam under Proton/Wine).
+# See return_steam_interface in srcpy_steam.h.
+steam_interface_policy = call_policies.custom_call_policies('bp::return_value_policy< return_steam_interface >', 'srcpy_steam.h')
+
 # Templates for the most common callback cases
 callback_wrapper_tmpl = '''struct %(name)sCallback_wrapper : %(name)sCallback, bp::wrapper< %(name)sCallback > {
 
@@ -336,7 +342,7 @@ class Steam(SemiSharedModuleGenerator):
             cls.mem_fun('SteamHTTP').exclude()
             cls.mem_fun('SteamUGC').exclude()
             
-        cls.mem_funs('SteamGameServer').call_policies = call_policies.return_internal_reference()
+        cls.mem_funs('SteamGameServer').call_policies = steam_interface_policy
     
         self.ParseGameServer(mb)
 
@@ -401,13 +407,13 @@ class Steam(SemiSharedModuleGenerator):
             cls.mem_fun('SteamUGC').exclude() 
             cls.mem_fun('SteamHTMLSurface').exclude()
             
-        cls.mem_funs('SteamApps').call_policies = call_policies.return_internal_reference()
-        cls.mem_funs('SteamFriends').call_policies = call_policies.return_internal_reference()
-        cls.mem_funs('SteamUtils').call_policies = call_policies.return_internal_reference()
-        cls.mem_funs('SteamMatchmaking').call_policies = call_policies.return_internal_reference()
-        cls.mem_funs('SteamMatchmakingServers').call_policies = call_policies.return_internal_reference()
-        cls.mem_funs('SteamUser').call_policies = call_policies.return_internal_reference()
-        cls.mem_funs('SteamUserStats').call_policies = call_policies.return_internal_reference()
+        cls.mem_funs('SteamApps').call_policies = steam_interface_policy
+        cls.mem_funs('SteamFriends').call_policies = steam_interface_policy
+        cls.mem_funs('SteamUtils').call_policies = steam_interface_policy
+        cls.mem_funs('SteamMatchmaking').call_policies = steam_interface_policy
+        cls.mem_funs('SteamMatchmakingServers').call_policies = steam_interface_policy
+        cls.mem_funs('SteamUser').call_policies = steam_interface_policy
+        cls.mem_funs('SteamUserStats').call_policies = steam_interface_policy
         
         mb.add_registration_code( "bp::scope().attr( \"QUERY_PORT_NOT_INITIALIZED\" ) = (int)QUERY_PORT_NOT_INITIALIZED;" )
         mb.add_registration_code( "bp::scope().attr( \"QUERY_PORT_ERROR\" ) = (int)QUERY_PORT_ERROR;" )

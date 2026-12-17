@@ -1486,27 +1486,27 @@ BOOST_PYTHON_MODULE(_steam){
         .def( 
             "SteamApps"
             , (::ISteamApps * ( ::CSteamAPIContext::* )(  ) )( &::CSteamAPIContext::SteamApps )
-            , bp::return_internal_reference< >() )    
+            , bp::return_value_policy< return_steam_interface >() )    
         .def( 
             "SteamFriends"
             , (::ISteamFriends * ( ::CSteamAPIContext::* )(  ) )( &::CSteamAPIContext::SteamFriends )
-            , bp::return_internal_reference< >() )    
+            , bp::return_value_policy< return_steam_interface >() )    
         .def( 
             "SteamMatchmaking"
             , (::ISteamMatchmaking * ( ::CSteamAPIContext::* )(  ) )( &::CSteamAPIContext::SteamMatchmaking )
-            , bp::return_internal_reference< >() )    
+            , bp::return_value_policy< return_steam_interface >() )    
         .def( 
             "SteamUser"
             , (::ISteamUser * ( ::CSteamAPIContext::* )(  ) )( &::CSteamAPIContext::SteamUser )
-            , bp::return_internal_reference< >() )    
+            , bp::return_value_policy< return_steam_interface >() )    
         .def( 
             "SteamUserStats"
             , (::ISteamUserStats * ( ::CSteamAPIContext::* )(  ) )( &::CSteamAPIContext::SteamUserStats )
-            , bp::return_internal_reference< >() )    
+            , bp::return_value_policy< return_steam_interface >() )    
         .def( 
             "SteamUtils"
             , (::ISteamUtils * ( ::CSteamAPIContext::* )(  ) )( &::CSteamAPIContext::SteamUtils )
-            , bp::return_internal_reference< >() );
+            , bp::return_value_policy< return_steam_interface >() );
 
     { //::CSteamID
         typedef bp::class_< CSteamID > CSteamID_exposer_t;
@@ -5158,34 +5158,34 @@ BOOST_PYTHON_MODULE(_steam){
         .def( 
             "SteamApps"
             , (::ISteamApps * ( ::CSteamAPIContext::* )(  ) )( &::CSteamAPIContext::SteamApps )
-            , bp::return_internal_reference< >() )    
+            , bp::return_value_policy< return_steam_interface >() )    
         .def( 
             "SteamFriends"
             , (::ISteamFriends * ( ::CSteamAPIContext::* )(  ) )( &::CSteamAPIContext::SteamFriends )
-            , bp::return_internal_reference< >() )    
+            , bp::return_value_policy< return_steam_interface >() )    
         .def( 
             "SteamMatchmaking"
             , (::ISteamMatchmaking * ( ::CSteamAPIContext::* )(  ) )( &::CSteamAPIContext::SteamMatchmaking )
-            , bp::return_internal_reference< >() )    
+            , bp::return_value_policy< return_steam_interface >() )    
         .def( 
             "SteamUser"
             , (::ISteamUser * ( ::CSteamAPIContext::* )(  ) )( &::CSteamAPIContext::SteamUser )
-            , bp::return_internal_reference< >() )    
+            , bp::return_value_policy< return_steam_interface >() )    
         .def( 
             "SteamUserStats"
             , (::ISteamUserStats * ( ::CSteamAPIContext::* )(  ) )( &::CSteamAPIContext::SteamUserStats )
-            , bp::return_internal_reference< >() )    
+            , bp::return_value_policy< return_steam_interface >() )    
         .def( 
             "SteamUtils"
             , (::ISteamUtils * ( ::CSteamAPIContext::* )(  ) )( &::CSteamAPIContext::SteamUtils )
-            , bp::return_internal_reference< >() );
+            , bp::return_value_policy< return_steam_interface >() );
 
     bp::class_< CSteamGameServerAPIContext, boost::noncopyable >( "CSteamGameServerAPIContext", bp::no_init )    
         .def( bp::init< >() )    
         .def( 
             "SteamGameServer"
             , (::ISteamGameServer * ( ::CSteamGameServerAPIContext::* )(  ) )( &::CSteamGameServerAPIContext::SteamGameServer )
-            , bp::return_internal_reference< >() );
+            , bp::return_value_policy< return_steam_interface >() );
 
     { //::CSteamID
         typedef bp::class_< CSteamID > CSteamID_exposer_t;

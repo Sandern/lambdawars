@@ -17,6 +17,92 @@
 #include "steam/steam_api.h"
 #include "steam/isteammatchmaking.h"
 
+#include "srcpy_boostpython.h"
+#include <boost/python/object/make_instance.hpp>
+#include <boost/python/object/pointer_holder.hpp>
+#include <boost/static_assert.hpp>
+#include <boost/type_traits/is_pointer.hpp>
+#include <boost/type_traits/remove_cv.hpp>
+#include <boost/type_traits/remove_pointer.hpp>
+
+//-----------------------------------------------------------------------------
+// Purpose: Result converter for returning Steam interface pointers
+//          (ISteamUser *, ISteamFriends *, ...) to Python.
+//
+//          The default boost::python pointer converters (return_internal_reference,
+//          reference_existing_object) look up the most derived type of a
+//          polymorphic object using dynamic_cast and typeid(*p). Both read the
+//          MSVC RTTI data stored in front of the object's vtable.
+//
+//          The Steam interfaces are implemented by steamclient.dll, so their
+//          vtables are not ours. Under Proton/Wine they come from lsteamclient.dll,
+//          which either has no RTTI at all (older Proton) or copies the vtables of
+//          ISteamUser, ISteamFriends, ISteamUtils, ISteamUserStats, ISteamApps,
+//          ISteamNetworking and ISteamClient into steamclient.dll memory without
+//          the RTTI slot (newer Proton). typeid then fails with
+//          "RuntimeError: Access violation - no RTTI data!".
+//
+//          The game never derives from these interfaces, so the static type is
+//          the only type we need. This converter wraps the pointer as exactly that
+//          registered Python class without ever touching the object's vtable.
+//
+//          Usage: bp::return_value_policy< return_steam_interface >()
+//-----------------------------------------------------------------------------
+namespace srcpy_steam_detail
+{
+	template< class T >
+	struct make_steam_interface_instance
+		: boost::python::objects::make_instance_impl< T, boost::python::objects::pointer_holder< T *, T >, make_steam_interface_instance< T > >
+	{
+		typedef boost::python::objects::pointer_holder< T *, T > holder_t;
+
+		template< class Arg >
+		static inline holder_t *construct( void *storage, PyObject *, Arg &x )
+		{
+			return new (storage) holder_t( x );
+		}
+
+		template< class Ptr >
+		static inline PyTypeObject *get_class_object( Ptr const &x )
+		{
+			if( x == 0 )
+				return 0; // Means "return None"
+			// Static type only. Do not use typeid(*x), see above.
+			return boost::python::converter::registered< T >::converters.get_class_object();
+		}
+	};
+
+	template< class T >
+	struct steam_interface_to_python
+	{
+		bool convertible() const { return true; }
+
+		PyObject *operator()( T *p ) const
+		{
+			if( p == 0 )
+				return boost::python::detail::none();
+			return make_steam_interface_instance< T >::execute( p );
+		}
+
+#ifndef BOOST_PYTHON_NO_PY_SIGNATURES
+		PyTypeObject const *get_pytype() const
+		{
+			return boost::python::converter::registered_pytype< T >::get_pytype();
+		}
+#endif // BOOST_PYTHON_NO_PY_SIGNATURES
+	};
+}
+
+struct return_steam_interface
+{
+	template< class R >
+	struct apply
+	{
+		BOOST_STATIC_ASSERT_MSG( boost::is_pointer< R >::value, "return_steam_interface requires a function returning a pointer" );
+		typedef srcpy_steam_detail::steam_interface_to_python< typename boost::remove_cv< typename boost::remove_pointer< R >::type >::type > type;
+	};
+};
+
 // Generic macros for callbacks in Python
 #define PY_STEAM_CALLBACK_WRAPPER( name, dataclass ) \
 class name##Callback \
